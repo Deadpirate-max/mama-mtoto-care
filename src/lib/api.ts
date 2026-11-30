@@ -236,6 +236,7 @@ export type Alert = {
   message?: string;
   severity?: "critical" | "urgent" | "watch" | string;
   status: "open" | "acknowledged" | "resolved" | string;
+  outcome: string | null;
   alertType?: string;
   nursePhone?: string;
   partnerPhone?: string;

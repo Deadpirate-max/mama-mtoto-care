@@ -9,6 +9,7 @@ import {
   RefreshCw,
   ShieldAlert,
   BellRing,
+  AlertOctagon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api, type Alert } from "@/lib/api";
@@ -198,6 +199,9 @@ function AlertCard({
   const isAcked = alert.status === "acknowledged";
   const isResolved = alert.status === "resolved";
 
+  //  Check if the alert was escalated by the cron job
+  const isEscalated = alert.outcome === "escalated_to_admin" && isOpen;
+
   // Determine styling based on severity
   const isCritical = alert.severity === "critical";
   const isUrgent = alert.severity === "urgent";
@@ -209,7 +213,15 @@ function AlertCard({
   let iconBgClass = "bg-muted";
   let iconTextClass = "text-muted-foreground";
 
-  if (isResolved) {
+  if (isEscalated) {
+    // 🚨 HIGHEST PRIORITY STYLING
+    tone = "critical";
+    HeaderIcon = AlertOctagon;
+    bgClass = "bg-red-50";
+    borderClass = "border-red-600 border-2 ring-4 ring-red-600/20 shadow-xl";
+    iconBgClass = "bg-red-600";
+    iconTextClass = "text-white";
+  } else if (isResolved) {
     tone = "success";
     HeaderIcon = CheckCircle2;
     iconBgClass = "bg-success-soft";
@@ -251,18 +263,36 @@ function AlertCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
             <h3
               className={cn(
                 "text-base font-bold uppercase tracking-wide",
-                isCritical ? "text-critical" : isUrgent ? "text-warning" : "text-foreground",
+                isEscalated
+                  ? "text-red-700"
+                  : isCritical
+                    ? "text-critical"
+                    : isUrgent
+                      ? "text-warning"
+                      : "text-foreground",
               )}
             >
               {alert.dangerSign || alert.symptom || "Danger Sign"}
             </h3>
-            {alert.severity && !isResolved && (
-              <Badge tone={tone}>{alert.severity.toUpperCase()}</Badge>
-            )}
+
+            <div className="flex items-center gap-2 shrink-0">
+              {/* 🚨 ESCALATED BADGE */}
+              {isEscalated && (
+                <Badge
+                  tone="critical"
+                  className="animate-pulse bg-red-600 text-white border-red-700"
+                >
+                  ⚠️ ESCALATED
+                </Badge>
+              )}
+              {alert.severity && !isResolved && !isEscalated && (
+                <Badge tone={tone}>{alert.severity.toUpperCase()}</Badge>
+              )}
+            </div>
           </div>
 
           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
@@ -275,8 +305,21 @@ function AlertCard({
             )}
           </div>
 
+          {/* 🚨 ESCALATION WARNING TEXT */}
+          {isEscalated && (
+            <div className="mt-3 rounded-lg bg-red-600 p-3 text-sm font-bold text-white shadow-inner">
+              🚨 URGENT: Unacknowledged for 30+ minutes. This alert has been escalated to the
+              Facility Admin.
+            </div>
+          )}
+
           {alert.message && (
-            <div className="mt-3 rounded-xl bg-card/60 p-3 ring-1 ring-border/50">
+            <div
+              className={cn(
+                "mt-3 rounded-xl p-3 ring-1 ring-border/50",
+                isEscalated ? "bg-white/60" : "bg-card/60",
+              )}
+            >
               <p className="text-sm italic text-foreground">"{alert.message}"</p>
             </div>
           )}
@@ -300,7 +343,12 @@ function AlertCard({
               <button
                 onClick={() => onUpdate(alert.id, "acknowledged")}
                 disabled={updating}
-                className="flex-1 rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98] disabled:opacity-50"
+                className={cn(
+                  "flex-1 rounded-xl py-3 text-sm font-bold shadow-sm transition-all active:scale-[0.98] disabled:opacity-50",
+                  isEscalated
+                    ? "bg-red-600 text-white hover:bg-red-700" // Make the button red if escalated
+                    : "bg-primary text-primary-foreground hover:bg-primary/90",
+                )}
               >
                 {updating ? "Acknowledging..." : "Acknowledge"}
               </button>
@@ -330,7 +378,12 @@ function AlertCard({
         <Link
           to="/mothers/$motherId"
           params={{ motherId: alert.motherId }}
-          className="flex items-center justify-between border-t border-border bg-card px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
+          className={cn(
+            "flex items-center justify-between border-t border-border px-5 py-3 text-sm font-semibold transition-colors",
+            isEscalated
+              ? "bg-red-50 text-red-700 hover:bg-red-100"
+              : "bg-card text-primary hover:bg-primary/5",
+          )}
         >
           View mother's profile
           <ChevronRight className="h-4 w-4" />
