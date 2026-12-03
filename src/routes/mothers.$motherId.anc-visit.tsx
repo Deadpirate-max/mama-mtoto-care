@@ -206,19 +206,25 @@ function VisitForm({
   onSaved,
 }: any) {
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({
-    visitNumber: String(nextVisitNumber),
-    visitDate: new Date().toISOString().slice(0, 10),
-    bpSystolic: "",
-    bpDiastolic: "",
-    weight: "",
-    fundalHeight: "",
-    fetalHeartRate: "",
-    urineProtein: "negative",
-    urineGlucose: "negative",
-    notes: "",
-    nextAppointment: "",
-    medications: [{ name: "Ferrous Sulfate", dose: "60mg", time: "9:00 AM" }],
+  const [form, setForm] = useState(() => {
+    const defaultNextVisit = new Date();
+    defaultNextVisit.setDate(defaultNextVisit.getDate() + 28);
+    const defaultDateStr = defaultNextVisit.toISOString().split("T")[0];
+
+    return {
+      visitNumber: String(nextVisitNumber),
+      visitDate: new Date().toISOString().slice(0, 10),
+      bpSystolic: "",
+      bpDiastolic: "",
+      weight: "",
+      fundalHeight: "",
+      fetalHeartRate: "",
+      urineProtein: "negative",
+      urineGlucose: "negative",
+      notes: "",
+      nextAppointment: defaultDateStr,
+      medications: [{ name: "Ferrous Sulfate", dose: "60mg", time: "9:00 AM" }],
+    };
   });
   const [flags, setFlags] = useState<any[]>([]);
   const [showFlagModal, setShowFlagModal] = useState(false);
