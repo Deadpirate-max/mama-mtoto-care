@@ -11,6 +11,7 @@ import {
   Search,
   Shield,
   UserPlus,
+  BarChart3,
 } from "lucide-react";
 import { useRequireAuth, useSignOut } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -98,10 +99,14 @@ export function AppShell({
     { to: "/alerts", label: "Alerts", icon: Bell },
   ];
   const isAdmin = u["role"] === "facility_admin" || u["role"] === "super_admin";
-  const nav = isAdmin
-    ? [...baseNav, { to: "/admin/nurses", label: "Nurses", icon: Shield }]
-    : baseNav;
-
+  const isSuperAdmin = u["role"] === "super_admin";
+  let nav = baseNav;
+  if (isAdmin) {
+    nav = [...nav, { to: "/admin/nurses", label: "Nurses", icon: Shield }];
+  }
+  if (isSuperAdmin) {
+    nav = [...nav, { to: "/admin/analytics", label: "MoH Analytics", icon: BarChart3 }];
+  }
   const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
 
   return (
