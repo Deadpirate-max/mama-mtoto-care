@@ -16,6 +16,7 @@ import {
 import { useRequireAuth, useSignOut } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { ChangePinModal } from "./ChangePinModal";
+import { usePushNotifications } from "@/lib/usePushNotifications";
 
 type AnyLinkProps = {
   to: string;
@@ -75,6 +76,7 @@ export function AppShell({
   const [showPinModal, setShowPinModal] = useState(false);
   const signOut = useSignOut();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  usePushNotifications();
 
   if (!ready || !user) {
     return (
